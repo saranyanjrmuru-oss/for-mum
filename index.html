@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, Amma</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;700;900&display=swap');
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff5f7; }
+        
+        /* Background Shower */
+        #emojiCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; }
+        
+        @keyframes sparkle { 0%, 100% { text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4; } 50% { text-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700; } }
+        .sparkle-text { font-weight: 900; animation: sparkle 2s infinite ease-in-out; }
+        
+        .slide { position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: opacity 0.4s ease; opacity: 0; z-index: 5; }
+        .active { opacity: 1; z-index: 10; }
+        
+        .pink-bg { background: linear-gradient(135deg, #ffc1e3 0%, #ffdde1 100%); }
+        .white-pink-bg { background: linear-gradient(to bottom, #ffffff, #ffdde1); }
+        
+        h1 { font-family: 'Dancing Script', cursive; color: #d63384; font-size: 3.5rem; margin: 10px; }
+        p { color: #333; font-size: 1.2rem; max-width: 80%; font-weight: 900; line-height: 1.6; }
+        
+        .letter-container { background: rgba(255, 255, 255, 0.9); padding: 30px; border-radius: 25px; max-width: 80%; max-height: 50vh; overflow-y: auto; border: 4px solid #ff69b4; text-align: left; }
+        
+        .slideshow-container { width: 320px; height: 320px; position: relative; z-index: 30; }
+        .mySlides { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; border: 6px solid #ff69b4; object-fit: cover; opacity: 0; transition: opacity 1s; }
+        .show { opacity: 1; }
+        
+        #countdownText { font-size: 12rem; color: #ff1493; font-weight: 900; }
+        
+        button { padding: 15px 40px; border: none; border-radius: 35px; background: #ff69b4; color: white; font-weight: 900; cursor: pointer; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" preload="auto">
+        <source src="mum.mp3.mpeg" type="audio/mpeg">
+    </audio>
+
+    <canvas id="emojiCanvas"></canvas>
+
+    <div class="slide active white-pink-bg" id="slide1">
+        <h1 class="sparkle-text">Hi Mum...</h1>
+        <button onclick="startExperience()">CLICK HERE</button>
+    </div>
+
+    <div class="slide pink-bg" id="slide2">
+        <h1 class="sparkle-text">I Have Something For You</h1>
+        <p>A small gift from my heart to yours.</p>
+        <button onclick="nextSlide(3)">KEEP GOING</button>
+    </div>
+
+    <div class="slide white-pink-bg" id="slide3">
+        <div class="letter-container">
+            <p class="sparkle-text" style="text-align: center; font-size: 1.5rem;">Happy Birthday, Amma 🌸</p>
+            <p><strong>Happy Birthday, Amma❤️
+
+You are the heart of our family, the one who holds everything together with love, strength, and endless care. I’m so grateful for every sacrifice you’ve made and every lesson you’ve taught me. Because of you, I know what unconditional love truly means.❤️
+
+I hope today brings you as much happiness as you’ve given to everyone around you. You deserve all the love, peace, and joy in the world—not just today, but every single day.
+
+I love you more than words can ever express. Thank you for being my everything. 💖
+.</strong></p>
+            <p style="text-align: right; font-size: 1.4rem;">— <span class="sparkle-text">Saranyan</span></p>
+            <div style="text-align: center;"><button onclick="nextSlide(4)">SEE SURPRISE!</button></div>
+        </div>
+    </div>
+
+    <div class="slide pink-bg" id="slide4">
+        <div id="countdownText">3</div>
+    </div>
+
+    <div class="slide white-pink-bg" id="slide5">
+        <div class="slideshow-container">
+            <img class="mySlides" src="mum1.jpeg">
+            <img class="mySlides" src="mum2.jpeg">
+            <img class="mySlides" src="mum3.jpeg">
+            <img class="mySlides" src="mum4.jpeg">
+        </div>
+        <h1 class="sparkle-text" style="font-size: 3.5rem; margin-top: 20px;">Happy Birthday, Amma!</h1>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        const canvas = document.getElementById('emojiCanvas');
+        const ctx = canvas.getContext('2d');
+        const music = document.getElementById('bgMusic');
+        let emojis = [];
+
+        // SHOWER START
+        function initEmojiDrop() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const list = ['💖', '❤️', '💗', '🌸'];
+            emojis = [];
+            for(let i=0; i<50; i++) {
+                emojis.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*2+1, t: list[Math.floor(Math.random()*list.length)], sz: Math.random()*20+15});
+            }
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.globalAlpha=0.5;
+            emojis.forEach(e => {
+                e.y += e.s;
+                if(e.y > canvas.height) e.y = -50;
+                ctx.font = e.sz + "px serif";
+                ctx.fillText(e.t, e.x, e.y);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        // START SHOWER IMMEDIATELY
+        initEmojiDrop();
+
+        function startExperience() {
+            // Unlocks audio for mobile/browser
+            music.play().then(() => { music.pause(); music.currentTime = 0; }).catch(e => console.log(e));
+            nextSlide(2);
+        }
+
+        function nextSlide(n) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slide'+n).classList.add('active');
+            if(n===4) runCountdown();
+        }
+
+        function runCountdown() {
+            let c=3; const t=document.getElementById('countdownText');
+            let timer = setInterval(() => {
+                c--;
+                if(c > 0) t.innerText = c;
+                else {
+                    clearInterval(timer);
+                    nextSlide(5);
+                    startFinale();
+                }
+            }, 1000);
+        }
+
+        function startFinale() {
+            music.play();
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            startSlideshow();
+            setInterval(() => {
+                confetti({ particleCount: 2, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 2, angle: 120, spread: 55, origin: { x: 1 } });
+            }, 300);
+        }
+
+        let imgIdx = 0;
+        function startSlideshow() {
+            const slides = document.getElementsByClassName("mySlides");
+            for (let i=0; i<slides.length; i++) slides[i].classList.remove("show");
+            imgIdx++; if (imgIdx > slides.length) imgIdx = 1;
+            slides[imgIdx-1].classList.add("show");
+            setTimeout(startSlideshow, 3000);
+        }
+
+        window.onresize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    </script>
+</body>
+</html>
